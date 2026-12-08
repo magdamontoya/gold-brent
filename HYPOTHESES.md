@@ -224,6 +224,81 @@ reaction.
 
 ---
 
+## 9. The dashboard's direction note, tested forward
+
+**This one differs in kind.** Hypotheses 1 to 8 ask whether a mechanism pays.
+This one tests a claim that already exists, in writing, in the source of the
+system that produces it. The code that computes the note carries this comment:
+
+> pesos validados en 12 meses: ganan en los dos semestres y superan al azar
+> (53.8% de acierto a 24 horas, frente al 48.8% de la tendencia D1+H1 sola)
+
+That is a quantified claim with a commit date. It was measured in-sample, on the
+same twelve months the weights were chosen on, which is the reason it needs a
+forward test rather than another backtest.
+
+**Mechanism.** The note is a weighted sum of four H1 quantities: relative ATR,
+relative volume signed by the 12-hour return, 24-hour signed delta with a price
+divergence term, and the sign of the sibling instrument's 12-hour return. Three of
+the four are volatility or participation measures, and next-day volatility is the
+one quantity in this repository that measured as forecastable (R² = 0.30 to 0.35,
+hypothesis 3). So the note may carry information. Whether that information is
+about *direction* is the open question, and the prior from hypothesis 3 is that it
+is not.
+
+**Why a forward log and not a backtest.** The note depends on the broker's tick
+volume and on a sibling instrument, both read live. It cannot be reconstructed
+faithfully from historical bars, and any attempt would be fitted on the same data
+that chose the weights. A forward record, written bar by bar before the outcome
+exists, is the only clean test available. The commit date is the evidence.
+
+**Data.** `signal_log.py` appends one row per instrument per closed H1 bar, for
+XAUUSD, NAS100, US30, SpotBrent and BTCUSD — every bar, signal or not, so the
+denominator survives. Each row carries the note, the threshold and the four
+component values in force at that moment, so a later change to the weights is
+visible rather than silent, and any threshold can be scored without re-running
+anything.
+
+**Horizons, fixed now, before any row is scored.** 1 hour, 4 hours and 24 hours.
+All three get reported every time. The primary is 24 hours, because that is the
+horizon the claim above names. Reporting one of three after seeing all three is
+the trap this register exists to prevent.
+
+**Prediction.** Primary: the note, as a continuous variable, carries a positive
+coefficient on the forward 24-hour return, pooled across instruments with
+instrument fixed effects. Secondary: among rows where `plan` is not NONE, the
+plan's direction matches the sign of the forward 24-hour return more often than
+the unconditional base rate of that instrument over the same period.
+
+**Acceptance.**
+- Primary: t > 2 on the note coefficient, net of the spread recorded in the same
+  row, holding in both halves of the sample split by date.
+- Secondary: hit rate above the base rate by more than its own standard error,
+  with the base rate computed from the same rows rather than assumed to be 50%.
+- Both reported with mean return alongside hit rate. A hit rate without an
+  expectancy is not a result: this repository has already measured 61.2% sign
+  accuracy carrying only t = +1.75 on returns, which is frequent small wins paid
+  for by infrequent large losses.
+
+**Power, and how long this takes.** Detecting 53.8% against a 50% base rate at
+80% power needs roughly 1,360 thresholded observations. How often the note clears
+40 is itself unknown and the log will measure it; at 24 bars a day across five
+instruments the continuous test reaches useful power far sooner than the
+thresholded one, which is why the continuous test is primary. No result is to be
+read before the primary test has 90 days of rows. Looking early and stopping at a
+good number is the same error as moving the bar.
+
+**What failure looks like, stated now.** A note coefficient indistinguishable from
+zero would mean the 53.8% was an in-sample artefact of choosing four weights on
+twelve months of data. That is the most likely outcome given hypothesis 3, it
+would be worth publishing, and it would retire the note as a directional tool
+while leaving it intact as a volatility and participation summary.
+
+**Status.** Logging from 8 December 2026. No rows scored. Acceptance bar committed
+before the first row existed.
+
+---
+
 ## Rejected, and why
 
 Price-based directional signals: moving average crossovers, RSI thresholds, candle
