@@ -1,0 +1,42 @@
+# gold-brent — what must never reach GitHub
+#
+# Note on CSVs: this repo DOES track its data files on purpose.
+# data/daily_*.csv are frozen datasets and data/signal_log.csv is the
+# forward record whose commit dates are its evidence. So there is no
+# blanket *.csv rule here — only the specific things that must stay out.
+
+# secrets
+claves.py
+.env
+*.key
+*.pem
+
+# raw tick exports (too large, and they are reproducible)
+ticks_*.parquet
+ticks_*.csv
+ticks_*.csv.gz
+*.parquet
+
+# anything carrying account state, positions or P&L
+historial*.csv
+historial*.xlsx
+posiciones*.csv
+cuenta*.json
+estado*.json
+monitor_estado.json
+carry_log_privado.csv
+
+# logs and scratch
+log*.txt
+*.log
+salida_*.txt
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# os
+.DS_Store
+Thumbs.db
